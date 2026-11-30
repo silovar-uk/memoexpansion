@@ -14,10 +14,12 @@
 <link rel="stylesheet" href="sidepanel-metadata.css">
 <link rel="stylesheet" href="sidepanel-typography.css">
 <link rel="stylesheet" href="sidepanel-tab-actions.css">
+<link rel="stylesheet" href="sidepanel-workspace.css">
 </head>
 <body>
 
 
+<button id="ws-top-toggle" type="button" aria-expanded="true">⌄ 共通メモ</button>
 <div id="tab-header-area">
   <button id="tab-scroll-left" class="tab-scroll-btn" title="左へスクロール" aria-label="左へスクロール">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
@@ -101,6 +103,26 @@
     </button>
   </div>
 </footer>
+<div id="ws-divider" role="separator" aria-label="メモ領域の高さ調整" aria-orientation="horizontal" aria-valuemin="20" aria-valuemax="80" aria-valuenow="60" tabindex="0" hidden></div>
+<section id="ws-section" aria-label="タブ専用メモ">
+  <div id="ws-head">
+    <button id="ws-bottom-toggle" type="button" aria-controls="ws-body" aria-expanded="false">› タブメモ</button>
+    <span id="ws-page"></span><span id="ws-preview"></span>
+  </div>
+  <div id="ws-body" hidden>
+    <div id="ws-tools">
+      <select id="ws-mode" aria-label="タブメモ編集形式"><option value="outliner">アウトライナー</option><option value="text">テキスト</option></select>
+      <button id="ws-undo" type="button" title="構造変更を元に戻す">↶</button>
+      <button id="ws-transfer" type="button" title="選択行と子項目を共通メモへ">↑ 行</button>
+      <button id="ws-all" type="button" title="全項目を共通メモへ">↑ 全体</button>
+      <button id="ws-archive" type="button" title="閉じたタブのメモを復元">保管</button>
+      <select id="ws-archive-list" aria-label="保管メモを復元" hidden></select>
+      <span id="ws-status" role="status" aria-live="polite"></span>
+      <button id="ws-retry" type="button" hidden>再試行</button>
+    </div>
+    <div id="ws-editor"></div>
+  </div>
+</section>
 
 <section id="typography-popover" class="typography-popover" role="dialog" aria-label="文字の表示設定" aria-describedby="typography-help" hidden>
   <div class="typography-header">
@@ -151,5 +173,6 @@
 <script src="sidepanel-adjacent-navigation.js"></script>
 <script src="sidepanel-metadata.js"></script>
 <script src="sidepanel-typography.js"></script>
+<script src="sidepanel-workspace.js"></script>
 </body>
 </html>

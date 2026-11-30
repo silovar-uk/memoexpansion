@@ -1,7 +1,7 @@
 # MemoTool — CSS Ownership Map
 
-Baseline: **v2.8.0**  
-Updated: **2026-11-02**
+Baseline: **v2.9.0**  
+Updated: **2026-11-30**
 
 The UI is split by responsibility. A selector should have one long-term owner. `sidepanel-maintenance.css` remains a refinement/migration layer, not a permanent dumping ground.
 
@@ -163,3 +163,6 @@ Rules:
 - `sidepanel-tab-keyboard.css` owns ordinal badge sizing, the tablist's keyboard focus state, and the original-order number in Quick Switch.
 - `sidepanel-shell.css` still owns overall top chrome height, active visual state and responsive tab geometry.
 - `sidepanel-navigation.css` continues to own Quick Switch panel geometry, input and selection states.
+
+## `sidepanel-workspace.css`
+Owns browser-tab workspace, independent lower editor and split/collapse geometry. Only layout state selectors modify the existing upper editor's flex allocation and visibility; no existing row styling is overridden.

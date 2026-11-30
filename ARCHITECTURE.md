@@ -1,7 +1,7 @@
 # MemoTool — Architecture Baseline
 
-Baseline: **v2.8.0**  
-Updated: **2026-11-02**
+Baseline: **v2.9.0**  
+Updated: **2026-11-30**
 
 ## Runtime composition
 
@@ -150,3 +150,10 @@ The Shell is intentionally smaller than the application:
 - It uses the existing pure `tabIndexForNavigationKey()` helper with wraparound and delegates activation to the existing `switchTab()` + `MemoFocus` path.
 - Guard open interactions, tab-title edits, IME composition, repeat, and modifier specificity. Plain Alt+arrows and other extensions' Alt+Q / Alt+digits are never intercepted.
 - `tests/adjacent-tab-shortcut.test.js` exercises keyboard dispatch and no-op/guard cases without real Chrome access.
+
+## Browser Tab Workspace v2.9.0 (preview)
+- `sidepanel-workspace.js/css` own independent lower editor, split layout and browser-tab lifecycle. Upper editor keeps existing globals and storage contracts.
+- `storage.session` binds browser tab IDs to random workspace IDs. Each nonempty workspace is written separately to `storage.local` with serialized snapshots. No URL-based automatic reassignment after restart; archived notes can be explicitly copied into a live workspace.
+- URL/title are captured on edited rows only; multiple sources are retained on edits. No remote service is used. The tabs permission is required for browser-tab context. Text and basic outline share rows, with tab indentation encoding depth.
+- Transfer copies a selected subtree or all rows to the active common memo with recorded URLs, via the existing history/save path. Existing rich outliner is not duplicated; lower outline is intentionally a small independent editor.
+- Chrome runtime, multi-window/IME and failure scenarios require manual regression validation before release.
