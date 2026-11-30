@@ -112,6 +112,7 @@
   }
   function stepHistory(redo=false) {
     if(!current||loading)return;
+    captureCaret();
     const h=history(current),from=redo?h.redo:h.undo,to=redo?h.undo:h.redo;
     if(!from.length)return;
     to.push(snapshot(current));Object.assign(current,from.pop());editGroup=null;save(current);render();
@@ -141,13 +142,15 @@
     if(!current)return;
     const el=activeInput();
     if(el)caretById.set(current.id,{id:el.dataset.rowId||'text',start:el.selectionStart,end:el.selectionEnd});
-    scrollById.set(current.id,$('ws-editor').scrollTop);
+    const host=$('ws-editor'),text=host.querySelector('.ws-text');
+    scrollById.set(current.id,text?text.scrollTop:host.scrollTop);
   }
   function restoreCaret(note){
     const saved=caretById.get(note.id);
     const el=saved?.id==='text'?$('ws-editor').querySelector('.ws-text'):rowInputs().find(x=>x.dataset.rowId===saved?.id);
     if(el&&saved)el.setSelectionRange(Math.min(saved.start,el.value.length),Math.min(saved.end,el.value.length));
-    $('ws-editor').scrollTop=scrollById.get(note.id)||0;
+    const host=$('ws-editor'),text=host.querySelector('.ws-text');
+    (text||host).scrollTop=scrollById.get(note.id)||0;
   }
   function focusRow(id) {const owner=current?.id;requestAnimationFrame(()=>{if(current?.id!==owner||loading)return;const el=rowInputs().find(x=>x.dataset.rowId===id);el?.focus();});}
   function fitRows(){
@@ -220,7 +223,7 @@
       input.addEventListener('paste',e=>{
         const text=e.clipboardData?.getData('text/plain');if(!text||!/\r|\n/.test(text))return;
         e.preventDefault();const lines=text.replace(/\r\n?/g,'\n').split('\n'),start=input.selectionStart,endSel=input.selectionEnd;
-        const before=r.text.slice(0,start),after=r.text.slice(endSel);const extras=lines.slice(1).map((line,j)=>{const n=makeRow(line+(j===lines.length-2?after:''),r.depth);if(n.text.trim())addSource(n,page);return n;});
+        const before=r.text.slice(0,start),after=r.text.slice(endSel);const extras=lines.slice(1).map((line,j)=>{const n=makeRow(line+(j===lines.length-2?after:''),r.depth,j===lines.length-2&&after?clone(r.sources):[]);if(n.text.trim())addSource(n,page);return n;});
         changeStructure(note,()=>{r.text=before+lines[0];if(r.text.trim())addSource(r,page);note.rows.splice(end,0,...extras);},extras.at(-1)?.id);
       });
       const del=document.createElement('button');del.type='button';del.innerHTML=icon('close');del.title='項目を削除';del.setAttribute('aria-label',del.title);
@@ -336,6 +339,7 @@
       $('ws-retry').onclick=retry;
       $('ws-archive').onclick=()=>archives().catch(e=>{showStatus('保管メモ読込エラー');console.error(e);});
       $('ws-archive-list').onchange=()=>restore().catch(console.error);
+      $('ws-editor').addEventListener('scroll',e=>{if(current&&!loading)scrollById.set(current.id,e.target.scrollTop);},true);
       $('ws-editor').addEventListener('compositionstart',()=>{composing=true;});
       $('ws-editor').addEventListener('compositionend',()=>{composing=false;if(deferred){deferred=false;setTimeout(refresh,0);}});
       chrome.tabs.onActivated.addListener(info=>{if(info.windowId===windowId)refresh();});
