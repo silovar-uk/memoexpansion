@@ -1,0 +1,31 @@
+/* Browser-tab workspace only. Existing memo renderer and storage remain independent. */
+#ws-top-toggle,#ws-bottom-toggle{font-weight:600;justify-content:flex-start;white-space:nowrap;flex-shrink:0;min-height:25px}
+#ws-top-toggle{border-radius:0;border-bottom:1px solid var(--border-color,#ddd);padding:3px 9px;background:var(--chrome-surface,#f8f8f8)}
+#ws-section{display:flex;flex-direction:column;flex:var(--ws-bottom-flex,40) 1 0;min-height:0;overflow:hidden;background:#fff;border-top:1px solid var(--border-color,#ddd)}
+#ws-head{display:flex;align-items:center;gap:4px;min-width:0;padding:2px 5px;background:var(--chrome-surface,#f8f8f8)}
+#ws-page,#ws-preview{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;font-size:11px;color:#666}
+#ws-page{flex:1}#ws-preview{display:none}
+#ws-body{display:flex;flex-direction:column;min-height:0;flex:1;overflow:hidden}
+#ws-body[hidden],#ws-divider[hidden],#ws-archive-list[hidden],#ws-retry[hidden]{display:none!important}
+#ws-divider{height:9px;flex:0 0 9px;cursor:row-resize;touch-action:none;display:flex;justify-content:center;align-items:center;background:#f3f3f3}
+#ws-divider:before{content:'';width:28px;height:3px;border-radius:2px;background:#a1a1a1}
+#ws-tools{display:flex;align-items:center;flex-wrap:wrap;gap:2px;padding:3px 6px;border-bottom:1px solid #eee}
+#ws-tools button,#ws-tools select{font:inherit;font-size:11px;min-height:24px}
+#ws-tools select{max-width:100%;background:#fff;color:inherit;border:1px solid #ddd;border-radius:3px}
+#ws-status{font-size:10px;color:#666;min-width:0;overflow-wrap:anywhere}
+#ws-editor{flex:1;min-height:0;overflow:auto;padding:6px 9px;box-sizing:border-box}
+#ws-editor:has(.ws-text){overflow:hidden}
+.ws-text{width:100%;height:100%;box-sizing:border-box;resize:none;border:0;background:transparent;color:inherit;font:inherit;font-size:var(--memo-font-size,14px);line-height:1.65;overflow-wrap:anywhere}
+.ws-line{display:flex;align-items:center;gap:2px;min-width:0;min-height:27px}
+.ws-line input{flex:1;min-width:0;border:1px solid transparent;border-radius:3px;background:transparent;color:inherit;font:inherit;font-size:var(--memo-font-size,14px);padding:4px 2px}
+.ws-line input:focus{outline:1px solid #a3a3a3}
+.ws-line button{flex:0 0 22px;padding:0;min-height:25px}
+.ws-line button:disabled{opacity:.45;cursor:default}
+.ws-source{font-size:10px;color:#888;flex:0 0 10px}
+.ws-add{margin:4px 0;font-size:11px}
+body:not(.ws-top-closed):not(.ws-bottom-closed) #editor-container{flex:var(--ws-top-flex,60) 1 0}
+body.ws-top-closed #tab-header-area,body.ws-top-closed #editor-container,body.ws-top-closed #selection-bar,body.ws-top-closed footer{display:none!important}
+body.ws-top-closed #ws-section{flex:1}
+body.ws-bottom-closed #ws-section{flex:0 0 auto}
+body.ws-bottom-closed #ws-preview{display:block}
+body.ws-bottom-closed #ws-page{flex:0 1 auto}
