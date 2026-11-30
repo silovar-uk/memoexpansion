@@ -40,6 +40,7 @@
   if(typeof module!=='undefined' && module.exports) { module.exports=core; return; }
   const $=id=>document.getElementById(id);
   let current=null, page=null, windowId=null, epoch=0, composing=false, deferred=false, resize=null;
+  const failed=new Set();
   let selected=null, view={top:true,bottom:false,ratio:60}, statusError=false, loading=false;
   const cache=new Map(), pending=new Map(), histories=new Map();
   let writeChain=Promise.resolve();
@@ -55,8 +56,8 @@
       try {
         await chrome.storage.local.set({[PREFIX+snap.id]:snap});
         if(pending.get(note.id)===snap) pending.delete(note.id);
-        statusError=false; showStatus(pending.size?'保存中…':'');
-      } catch(e) { statusError=true; showStatus('保存エラー'); console.error(e); }
+        failed.delete(note.id); statusError=failed.size>0; showStatus(statusError?'保存エラー':pending.size?'保存中…':'');
+      } catch(e) { failed.add(note.id); statusError=true; showStatus('保存エラー'); console.error(e); }
     });
     return writeChain;
   }
@@ -71,6 +72,7 @@
   function layout(persist=true) {
     document.body.classList.toggle('ws-top-closed',!view.top);
     document.body.classList.toggle('ws-bottom-closed',!view.bottom);
+    $('ws-divider').setAttribute('aria-valuenow',String(view.ratio));
     document.body.style.setProperty('--ws-top-flex',String(view.ratio));
     document.body.style.setProperty('--ws-bottom-flex',String(100-view.ratio));
     $('ws-top-toggle').setAttribute('aria-expanded',String(view.top));
@@ -222,6 +224,20 @@
       $('ws-editor').addEventListener('compositionend',()=>{composing=false;if(deferred){deferred=false;setTimeout(refresh,0);}});
       chrome.tabs.onActivated.addListener(info=>{if(info.windowId===windowId)refresh();});
       chrome.tabs.onUpdated.addListener((id,change,tab)=>{if(page?.id===id&&tab.windowId===windowId){page=tab;setHeader();}});
+      chrome.tabs.onAttached.addListener((id,info)=>{if(info.newWindowId===windowId)refresh();});
+      chrome.tabs.onDetached.addListener((id,info)=>{if(info.oldWindowId===windowId&&page?.id===id)refresh();});
+      chrome.storage.onChanged.addListener((changes,area)=>{
+        if(area!=='local')return;
+        for(const [key,change] of Object.entries(changes)){
+          if(!key.startsWith(PREFIX)||!valid(change.newValue))continue;
+          const id=change.newValue.id;
+          if(pending.has(id))continue;
+          if(cache.has(id)&&JSON.stringify(cache.get(id))!==JSON.stringify(change.newValue)){
+            cache.set(id,change.newValue);
+            if(current?.id===id&&!$('ws-editor').contains(document.activeElement)){current=change.newValue;render();}
+          }
+        }
+      });
       chrome.tabs.onRemoved.addListener(id=>{chrome.storage.session.remove(BIND+id).catch(console.error);if(page?.id===id)refresh();});
       window.addEventListener('pagehide',()=>{if(pending.size)retry();});
       await refresh();
