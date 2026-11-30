@@ -41,7 +41,7 @@
   const $=id=>document.getElementById(id);
   let current=null, page=null, windowId=null, epoch=0, composing=false, deferred=false, resize=null;
   const failed=new Set();
-  let areaRequest=null, lastAreaRequestId=null, focusGeneration=0, workspaceReady=false;
+  let areaRequest=null, lastAreaRequestId=null, lastAreaRequestTime=0, focusGeneration=0, workspaceReady=false;
   let commonReady=!!window.MemoCommonReady;
   window.addEventListener('memo-common-ready',()=>{commonReady=true;applyAreaRequest();});
   const caretById=new Map(), scrollById=new Map();
@@ -258,7 +258,7 @@
     if(!current||!page||(Number.isInteger(request.tabId)&&request.tabId!==page.id))return;
     view.bottom=true;layout();
     await new Promise(resolve=>requestAnimationFrame(resolve));
-    if(!stillCurrent()||loading||page?.id!==request.tabId)return;
+    if(!stillCurrent()||loading||!current||(Number.isInteger(request.tabId)&&page?.id!==request.tabId))return;
     const saved=caretById.get(current.id);
     const target=current.mode==='text'
       ? $('ws-editor').querySelector('.ws-text')
@@ -275,9 +275,10 @@
   function acceptAreaRequest(request){
     if(!request||request.windowId!==windowId||!['tab','common'].includes(request.area)||
       typeof request.id!=='string'||!Number.isFinite(request.requestedAt)||
-      Date.now()-request.requestedAt>5000||request.id===lastAreaRequestId)return;
-    lastAreaRequestId=request.id;focusGeneration++;areaRequest=request;
-    if(request.area==='tab'&&(!current||loading||page?.id!==request.tabId)){refresh();return;}
+      Date.now()-request.requestedAt>5000||request.requestedAt<lastAreaRequestTime||request.id===lastAreaRequestId)return;
+    lastAreaRequestId=request.id;lastAreaRequestTime=request.requestedAt;focusGeneration++;areaRequest=request;
+    chrome.storage.session.set({['memoAreaFocusAck:'+windowId]:request.id}).catch(console.error);
+    if(request.area==='tab'&&(!current||loading||(Number.isInteger(request.tabId)&&page?.id!==request.tabId))){refresh();return;}
     applyAreaRequest().catch(console.error);
   }
   async function refresh() {
@@ -416,8 +417,10 @@
       await refresh();
       workspaceReady=true;
       const requestKey='memoAreaFocusRequest:'+windowId;
-      const request=(await chrome.storage.session.get(requestKey))[requestKey];
-      acceptAreaRequest(request);
+      const ackKey='memoAreaFocusAck:'+windowId;
+      const requests=await chrome.storage.session.get([requestKey,ackKey]);
+      const request=requests[requestKey];
+      if(request?.id!==requests[ackKey])acceptAreaRequest(request);
       await applyAreaRequest();
     }catch(e){showStatus('初期化エラー');console.error(e);}
   }
