@@ -1,3 +1,4 @@
+globalThis.crypto ||= require('node:crypto').webcrypto;
 const assert=require('node:assert/strict');
 const c=require('../sidepanel-workspace.js');
 const a=c.makeRow('first',0),b=c.makeRow('child',1),d=c.makeRow('second',0);
