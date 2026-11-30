@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "MemoTool",
-  "version": "2.9.1",
+  "version": "2.9.2",
   "description": "共通メモとブラウザタブ専用メモを上下に分けて使えるMemoTool。",
   "permissions": [
     "sidePanel",
@@ -37,6 +37,24 @@
         "mac": "Alt+A"
       },
       "description": "メモパネルを開閉し、開いたときは現在のメモにフォーカス"
+    },
+    "focus-tab-memo": {
+      "suggested_key": {
+        "default": "Alt+T",
+        "windows": "Alt+T",
+        "linux": "Alt+T",
+        "mac": "Alt+T"
+      },
+      "description": "タブメモを開いて入力位置にフォーカス"
+    },
+    "focus-common-memo": {
+      "suggested_key": {
+        "default": "Alt+C",
+        "windows": "Alt+C",
+        "linux": "Alt+C",
+        "mac": "Alt+C"
+      },
+      "description": "共通メモを開いて入力位置にフォーカス"
     }
   },
   "minimum_chrome_version": "142"
