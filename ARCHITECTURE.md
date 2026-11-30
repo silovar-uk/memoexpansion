@@ -1,6 +1,6 @@
 # MemoTool — Architecture Baseline
 
-Baseline: **v2.9.0**  
+Baseline: **v2.9.1**  
 Updated: **2026-11-30**
 
 ## Runtime composition
@@ -157,3 +157,9 @@ The Shell is intentionally smaller than the application:
 - URL/title are captured on edited rows only; multiple sources are retained on edits. No remote service is used. The tabs permission is required for browser-tab context. Text and basic outline share rows, with tab indentation encoding depth.
 - Transfer copies a selected subtree or all rows to the active common memo with recorded URLs, via the existing history/save path. Existing rich outliner is not duplicated; lower outline is intentionally a small independent editor.
 - Chrome runtime, multi-window/IME and failure scenarios require manual regression validation before release.
+
+## Twin Canvas v2.9.1
+- Lower editor adopts the common editor's typography variables, 20px depth step, row spacing, line-number preference and SVG icon language, with a scoped sage palette and footer controls.
+- Workspace inputs deliberately use ws-input/ws-text (not item-input/text-editor-area) to avoid global common-memo DOM queries. Upper renderer, keyboard paths, storage keys and data schema stay unchanged.
+- Workspace history is per workspace, with typing groups and independent undo/redo. Caret selection and vertical scroll are remembered in panel memory, not persisted; browser-tab changes never steal page focus.
+- Native Chrome runtime, Japanese IME, multi-window interactions and visual regression still require hands-on validation.
