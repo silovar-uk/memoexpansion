@@ -1,6 +1,6 @@
 # MemoTool — Architecture Baseline
 
-Baseline: **v2.9.1**  
+Baseline: **v2.9.2**  
 Updated: **2026-11-30**
 
 ## Runtime composition
@@ -163,3 +163,6 @@ The Shell is intentionally smaller than the application:
 - Workspace inputs deliberately use ws-input/ws-text (not item-input/text-editor-area) to avoid global common-memo DOM queries. Upper renderer, keyboard paths, storage keys and data schema stay unchanged.
 - Workspace history is per workspace, with typing groups and independent undo/redo. Caret selection and vertical scroll are remembered in panel memory, not persisted; browser-tab changes never steal page focus.
 - Native Chrome runtime, Japanese IME, multi-window interactions and visual regression still require hands-on validation.
+
+## Memo focus shortcuts v2.9.2
+New browser-tab workspaces default to text mode; stored modes and common notes are not migrated. Alt+T opens/focuses tab memo and Alt+C opens/focuses common memo. The target region expands without closing the other. Both are Chrome commands; background calls sidePanel.open synchronously during the user gesture, then publishes a short-lived per-window session request. The panel deduplicates requests, checks tab identity, waits for initialization and restores the remembered cursor. Alt+A toggle remains independent. Chrome shortcut conflicts may require manual assignment.
