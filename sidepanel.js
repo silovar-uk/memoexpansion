@@ -145,6 +145,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   renderEditor();
   setupOutlinerFitResizeObserver();
   updateSaveStatus(isDirty ? 'dirty' : 'saved');
+  window.MemoCommonReady = true;
+  window.dispatchEvent(new Event('memo-common-ready'));
 
   if (openedByShortcut) {
     requestAnimationFrame(() => window.MemoFocus?.focusCurrentMemo());

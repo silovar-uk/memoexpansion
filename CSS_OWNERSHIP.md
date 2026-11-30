@@ -1,6 +1,6 @@
 # MemoTool — CSS Ownership Map
 
-Baseline: **v2.9.1**  
+Baseline: **v2.9.2**  
 Updated: **2026-11-30**
 
 The UI is split by responsibility. A selector should have one long-term owner. `sidepanel-maintenance.css` remains a refinement/migration layer, not a permanent dumping ground.

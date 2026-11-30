@@ -41,6 +41,9 @@
   const $=id=>document.getElementById(id);
   let current=null, page=null, windowId=null, epoch=0, composing=false, deferred=false, resize=null;
   const failed=new Set();
+  let areaRequest=null, lastAreaRequestId=null, lastAreaRequestTime=0, focusGeneration=0, workspaceReady=false;
+  let commonReady=!!window.MemoCommonReady;
+  window.addEventListener('memo-common-ready',()=>{commonReady=true;applyAreaRequest();});
   const caretById=new Map(), scrollById=new Map();
   let editGroup=null, statusTimer=null;
   const paths={
@@ -235,6 +238,49 @@
     const add=document.createElement('button');add.type='button';add.className='ws-add';add.innerHTML=icon('plus');add.append(document.createTextNode('項目'));add.onclick=()=>{const r=makeRow();changeStructure(note,()=>note.rows.push(r),r.id);};host.append(add);
     syncNumbers();fitRows();restoreCaret(note);updateTools();
   }
+  async function applyAreaRequest(){
+    if(!workspaceReady||!areaRequest||composing)return;
+    const request=areaRequest;
+    if(request.area==='common'&&!commonReady)return;
+    if(request.area==='tab'&&loading)return;
+    areaRequest=null;
+    const generation=focusGeneration;
+    const stillCurrent=()=>generation===focusGeneration;
+    captureCaret();
+    if(request.area==='common'){
+      view.top=true;layout();
+      if(!stillCurrent())return;
+      const focused=await window.MemoFocus?.focusCurrentMemo(stillCurrent);
+      if(!focused&&stillCurrent())$('ws-top-toggle').focus();
+      return;
+    }
+    // Do not focus a previous browser tab if activation changed during async loading.
+    if(!current||!page||(Number.isInteger(request.tabId)&&request.tabId!==page.id))return;
+    view.bottom=true;layout();
+    await new Promise(resolve=>requestAnimationFrame(resolve));
+    if(!stillCurrent()||loading||!current||(Number.isInteger(request.tabId)&&page?.id!==request.tabId))return;
+    const saved=caretById.get(current.id);
+    const target=current.mode==='text'
+      ? $('ws-editor').querySelector('.ws-text')
+      : rowInputs().find(el=>el.dataset.rowId===saved?.id)||rowInputs().at(-1);
+    if(!target){$('ws-bottom-toggle').focus();return;}
+    target.focus({preventScroll:true});
+    if(saved&&(saved.id==='text'&&current.mode==='text'||saved.id===target.dataset.rowId)){
+      restoreCaret(current);
+    }else{
+      const end=target.value.length;target.setSelectionRange(end,end);
+      target.scrollIntoView({block:'nearest',inline:'nearest'});
+    }
+  }
+  function acceptAreaRequest(request){
+    if(!request||request.windowId!==windowId||!['tab','common'].includes(request.area)||
+      typeof request.id!=='string'||!Number.isFinite(request.requestedAt)||
+      Date.now()-request.requestedAt>5000||request.requestedAt<lastAreaRequestTime||request.id===lastAreaRequestId)return;
+    lastAreaRequestId=request.id;lastAreaRequestTime=request.requestedAt;focusGeneration++;areaRequest=request;
+    chrome.storage.session.set({['memoAreaFocusAck:'+windowId]:request.id}).catch(console.error);
+    if(request.area==='tab'&&(!current||loading||(Number.isInteger(request.tabId)&&page?.id!==request.tabId))){refresh();return;}
+    applyAreaRequest().catch(console.error);
+  }
   async function refresh() {
     if(composing){deferred=true;return;}
     captureCaret();editGroup=null;
@@ -252,14 +298,14 @@
       if(!note){
         const stored=(await chrome.storage.local.get(PREFIX+id))[PREFIX+id];
         if(stored!==undefined&&!valid(stored))throw new Error('Invalid workspace data');
-        note=stored||{id,mode:'outliner',rows:[makeRow()],createdAt:Date.now(),title:tab.title||'',persisted:false};
+        note=stored||{id,mode:'text',rows:[makeRow()],createdAt:Date.now(),title:tab.title||'',persisted:false};
         cache.set(id,note);
       }
       if(token!==epoch)return;
       if(current?.id!==note.id){const saved=caretById.get(note.id);selected=note.rows.some(r=>r.id===saved?.id)?saved.id:null;}
       current=note;page=tab;
     } catch(e){if(token===epoch){current=null;page=null;showStatus('読込エラー');}console.error(e);}
-    finally{if(token===epoch){loading=false;render();}}
+    finally{if(token===epoch){loading=false;render();applyAreaRequest().catch(console.error);}}
   }
   function sourceNote(r){return [...new Set(r.sources.map(s=>s.url))].join('\n');}
   async function transfer(all) {
@@ -309,6 +355,8 @@
       const stored=(await chrome.storage.local.get(VIEW))[VIEW];
       if(stored&&typeof stored.top==='boolean'&&typeof stored.bottom==='boolean')view={top:stored.top||!stored.bottom,bottom:stored.bottom,ratio:Math.max(20,Math.min(80,Number(stored.ratio)||60))};
       layout(false);
+      $('ws-top-toggle').title='共通メモ（Alt+Cでフォーカス）';
+      $('ws-bottom-toggle').title='タブメモ（Alt+Tでフォーカス）';
       $('ws-top-toggle').onclick=()=>{view.top=!view.top;if(!view.top)view.bottom=true;layout();};
       $('ws-bottom-toggle').onclick=()=>{view.bottom=!view.bottom;if(!view.bottom)view.top=true;layout();};
       const divider=$('ws-divider');
@@ -341,12 +389,17 @@
       $('ws-archive-list').onchange=()=>restore().catch(console.error);
       $('ws-editor').addEventListener('scroll',e=>{if(current&&!loading)scrollById.set(current.id,e.target.scrollTop);},true);
       $('ws-editor').addEventListener('compositionstart',()=>{composing=true;});
-      $('ws-editor').addEventListener('compositionend',()=>{composing=false;if(deferred){deferred=false;setTimeout(refresh,0);}});
+      $('ws-editor').addEventListener('compositionend',()=>{composing=false;if(deferred){deferred=false;setTimeout(refresh,0);}else{setTimeout(()=>applyAreaRequest().catch(console.error),0);}});
       chrome.tabs.onActivated.addListener(info=>{if(info.windowId===windowId)refresh();});
       chrome.tabs.onUpdated.addListener((id,change,tab)=>{if(page?.id===id&&tab.windowId===windowId){page=tab;setHeader();}});
       chrome.tabs.onAttached.addListener((id,info)=>{if(info.newWindowId===windowId)refresh();});
       chrome.tabs.onDetached.addListener((id,info)=>{if(info.oldWindowId===windowId&&page?.id===id)refresh();});
       chrome.storage.onChanged.addListener((changes,area)=>{
+        if(area==='session'){
+          const key='memoAreaFocusRequest:'+windowId;
+          if(changes[key]?.newValue)acceptAreaRequest(changes[key].newValue);
+          return;
+        }
         if(area!=='local')return;
         if(changes.showLineNumbers)syncNumbers();
         for(const [key,change] of Object.entries(changes)){
@@ -362,6 +415,13 @@
       chrome.tabs.onRemoved.addListener(id=>{chrome.storage.session.remove(BIND+id).catch(console.error);if(page?.id===id)refresh();});
       window.addEventListener('pagehide',()=>{if(pending.size)retry();});
       await refresh();
+      workspaceReady=true;
+      const requestKey='memoAreaFocusRequest:'+windowId;
+      const ackKey='memoAreaFocusAck:'+windowId;
+      const requests=await chrome.storage.session.get([requestKey,ackKey]);
+      const request=requests[requestKey];
+      if(request?.id!==requests[ackKey])acceptAreaRequest(request);
+      await applyAreaRequest();
     }catch(e){showStatus('初期化エラー');console.error(e);}
   }
   document.addEventListener('DOMContentLoaded',init);

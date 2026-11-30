@@ -252,11 +252,27 @@ function openMemoPanelFromShortcut(tab) {
   });
 }
 
+// Area-focus requests are independent of the legacy ALT+A toggle.
+function openMemoAreaFromShortcut(tab, area) {
+  const windowId = tab?.windowId;
+  if (!Number.isInteger(windowId) || windowId < 0) return;
+  const request = { id: createId(), area, windowId, tabId: tab.id, requestedAt: Date.now() };
+  // Call open in the command's user gesture, even if the panel is already open.
+  // Never toggle/close here: repeated ALT+T or ALT+C is idempotent.
+  const opening = chrome.sidePanel.open({ windowId });
+  const key = 'memoAreaFocusRequest:' + windowId;
+  chrome.storage.session.set({ [key]: request }).catch(console.error);
+  opening.catch(error => console.error('Failed to open memo area:', error));
+}
+
 // 標準コマンドのkeyboard shortcutは commands.onCommand を発火する。
 // open/closeの判定は同期状態だけで行い、sidePanel.open() の前にawaitを挟まない。
 chrome.commands.onCommand.addListener((command, tab) => {
-  if (command !== 'open-memo-panel') return;
-  openMemoPanelFromShortcut(tab);
+  if (command === 'open-memo-panel') {
+    openMemoPanelFromShortcut(tab);
+  } else if (command === 'focus-tab-memo' || command === 'focus-common-memo') {
+    openMemoAreaFromShortcut(tab, command === 'focus-tab-memo' ? 'tab' : 'common');
+  }
 });
 
 // 新しくSide Panelが接続された場合は、パネル側の受信準備完了を待ってから再送する。
@@ -286,9 +302,10 @@ chrome.runtime.onConnect.addListener((port) => {
 chrome.runtime.onInstalled.addListener(() => {
   chrome.commands.getAll()
     .then((commands) => {
-      const shortcutCommand = commands.find((command) => command.name === 'open-memo-panel');
-      if (shortcutCommand && !shortcutCommand.shortcut) {
-        console.warn('ALT+A is not assigned. Check chrome://extensions/shortcuts for a shortcut conflict.');
+      for (const command of commands) {
+        if (['open-memo-panel','focus-tab-memo','focus-common-memo'].includes(command.name) && !command.shortcut) {
+          console.warn(command.name + ' is not assigned. Check chrome://extensions/shortcuts.');
+        }
       }
     })
     .catch((error) => console.error('Failed to inspect command shortcuts:', error));

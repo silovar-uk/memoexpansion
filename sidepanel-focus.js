@@ -125,14 +125,16 @@
     return inputs.length ? inputs[inputs.length - 1] : null;
   }
 
-  async function focusCurrentMemo() {
+  async function focusCurrentMemo(isCurrent = () => true) {
     await focusStateReady;
+    if (!isCurrent()) return false;
 
     const currentTab = tabs.find((tab) => tab.id === activeTabId);
     if (!currentTab) return false;
 
     // レンダー直後・パネル展開直後でもDOMが揃うまで1フレーム待つ。
     await new Promise((resolve) => requestAnimationFrame(resolve));
+    if (!isCurrent()) return false;
 
     const savedState = focusByTabId[activeTabId];
     let target = null;

@@ -28,6 +28,7 @@ jobs:
           node --check sidepanel-workspace.js
           node --check tests/workspace-core.test.js
           node --check tests/twin-canvas-contract.test.js
+          node --check tests/memo-area-focus.test.js
           node --check outliner-structure.js
           node --check recovery-state.js
           node --check save-state.js
@@ -85,6 +86,7 @@ jobs:
         run: |
           node tests/workspace-core.test.js
           node tests/twin-canvas-contract.test.js
+          node tests/memo-area-focus.test.js
 
       - name: Run typography tests
         run: |
@@ -206,12 +208,12 @@ jobs:
           unzip -Z1 memoexpansion-extension.zip | grep -qx 'manifest.json'
           unzip -Z1 memoexpansion-extension.zip | grep -qx 'sidepanel-workspace.js'
           unzip -Z1 memoexpansion-extension.zip | grep -qx 'sidepanel-workspace.css'
-          test "$(unzip -p memoexpansion-extension.zip manifest.json | python -c 'import json,sys; print(json.load(sys.stdin)["version"])')" = "2.9.1"
+          test "$(unzip -p memoexpansion-extension.zip manifest.json | python -c 'import json,sys; print(json.load(sys.stdin)["version"])')" = "2.9.2"
 
       - name: Upload extension ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: memoexpansion-extension-v2.9.1
+          name: memoexpansion-extension-v2.9.2
           path: memoexpansion-extension.zip
           if-no-files-found: error
           retention-days: 30

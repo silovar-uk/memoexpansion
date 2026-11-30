@@ -27,7 +27,7 @@ const checks = [
   ['recent return does not bypass focus continuity', navigation.includes('switchTab(tab.id)') && !navigation.includes('renderEditor(')],
   ['tab toolbar owns additional style', html.includes('sidepanel-tab-keyboard.css') && css.includes('.tab-position')],
   ['tab keyboard loaded after navigation core', html.indexOf('tab-navigation-core.js') < html.indexOf('sidepanel-tab-keyboard.js')],
-  ['Alt+Q and Alt+digits remain unbound', !/event\.altKey[\s\S]*key\.toLowerCase\(\) === 'q'/.test(navigation) && !keyboard.includes("event.altKey &&") && !Object.keys(manifest.commands || {}).some(k => /tab|quick/i.test(k))]
+  ['Alt+Q and Alt+digits remain unbound', !/event\.altKey[\s\S]*key\.toLowerCase\(\) === 'q'/.test(navigation) && !keyboard.includes("event.altKey &&") && !Object.values(manifest.commands || {}).some(command => Object.values(typeof command.suggested_key === 'string' ? {default:command.suggested_key} : command.suggested_key || {}).some(key => /^Alt\+(Q|[0-9])$/i.test(key)))]
 ];
 for (const [label, ok] of checks) assert.ok(ok, label);
 console.log('tab-keyboard-contract.test.js: ' + checks.length + '/' + checks.length + ' passed');
