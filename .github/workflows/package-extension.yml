@@ -25,6 +25,8 @@ jobs:
       - name: Validate JavaScript syntax
         run: |
           node --check background.js
+          node --check sidepanel-workspace.js
+          node --check tests/workspace-core.test.js
           node --check outliner-structure.js
           node --check recovery-state.js
           node --check save-state.js
@@ -77,6 +79,9 @@ jobs:
           node --check tests/note-metadata.test.js
           node --check tests/compact-metadata-ui-contract.test.js
           node --check tests/focus-visual-contract.test.js
+
+      - name: Run tab workspace core tests
+        run: node tests/workspace-core.test.js
 
       - name: Run typography tests
         run: |
@@ -154,6 +159,8 @@ jobs:
             tab-navigation-core.js \
             note-metadata-core.js \
             sidepanel.html \
+            sidepanel-workspace.js \
+            sidepanel-workspace.css \
             sidepanel.js \
             sidepanel-tabs.js \
             sidepanel-render.js \
@@ -194,12 +201,14 @@ jobs:
         run: |
           unzip -t memoexpansion-extension.zip
           unzip -Z1 memoexpansion-extension.zip | grep -qx 'manifest.json'
-          test "$(unzip -p memoexpansion-extension.zip manifest.json | python -c 'import json,sys; print(json.load(sys.stdin)["version"])')" = "2.8.0"
+          unzip -Z1 memoexpansion-extension.zip | grep -qx 'sidepanel-workspace.js'
+          unzip -Z1 memoexpansion-extension.zip | grep -qx 'sidepanel-workspace.css'
+          test "$(unzip -p memoexpansion-extension.zip manifest.json | python -c 'import json,sys; print(json.load(sys.stdin)["version"])')" = "2.9.0"
 
       - name: Upload extension ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: memoexpansion-extension-v2.8.0
+          name: memoexpansion-extension-v2.9.0
           path: memoexpansion-extension.zip
           if-no-files-found: error
           retention-days: 30
