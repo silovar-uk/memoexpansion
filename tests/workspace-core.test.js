@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict');
+const c=require('../sidepanel-workspace.js');
+const a=c.makeRow('first',0),b=c.makeRow('child',1),d=c.makeRow('second',0);
+const p={url:'https://example.com/a',title:'A'},q={url:'https://example.com/b',title:'B'};
+c.addSource(a,p);c.addSource(a,p);assert.equal(a.sources.length,1);
+assert.equal(c.boundary([a,b,d],0),2);
+assert.equal(c.toText([a,b,d]),'first\n\tchild\nsecond');
+const changed=c.fromText('first\n\tchanged\nsecond',[a,b,d],q);
+assert.equal(changed[0].sources[0].url,p.url);assert.equal(changed[1].sources[0].url,q.url);
+assert.equal(changed[1].depth,1);assert.equal(changed[2].id,d.id);
+assert.equal(c.safeSource({url:'chrome://settings'}),null);
+assert.equal(c.hasContent({rows:[c.makeRow()]}),false);
+assert.ok(c.valid({id:'a',mode:'outliner',rows:[a,b,d]}));
+assert.equal(c.valid({id:'a',mode:'text',rows:[{text:'bad'}]}),false);
+console.log('workspace core tests passed');
