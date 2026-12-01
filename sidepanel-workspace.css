@@ -15,7 +15,7 @@
 #ws-page,#ws-preview {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;font-size:11px;color:var(--ws-ink)}
 #ws-page {flex:1} #ws-preview {display:none;flex:1}
 #ws-body {display:flex;flex-direction:column;min-height:0;flex:1;overflow:hidden}
-#ws-body[hidden],#ws-divider[hidden],#ws-archive-list[hidden],#ws-retry[hidden],#ws-transfer[hidden],.ws-line-number[hidden] {display:none!important}
+#ws-body[hidden],#ws-divider[hidden],#ws-retry[hidden],#ws-transfer[hidden],.ws-line-number[hidden] {display:none!important}
 #ws-divider {height:9px;flex:0 0 9px;cursor:row-resize;touch-action:none;display:flex;justify-content:center;align-items:center;background:var(--chrome-surface)}
 #ws-divider:before {content:'';width:28px;height:3px;border-radius:2px;background:#a1aaa3}
 #ws-divider:focus-visible {outline:2px solid var(--focus-color);outline-offset:-2px}

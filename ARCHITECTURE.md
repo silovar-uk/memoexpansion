@@ -1,6 +1,6 @@
 # MemoTool — Architecture Baseline
 
-Baseline: **v2.9.2**  
+Baseline: **v2.9.3**  
 Updated: **2026-11-30**
 
 ## Runtime composition
@@ -166,3 +166,8 @@ The Shell is intentionally smaller than the application:
 
 ## Memo focus shortcuts v2.9.2
 New browser-tab workspaces default to text mode; stored modes and common notes are not migrated. Alt+T opens/focuses tab memo and Alt+C opens/focuses common memo. The target region expands without closing the other. Both are Chrome commands; background calls sidePanel.open synchronously during the user gesture, then publishes a short-lived per-window session request. The panel deduplicates requests, checks tab identity, waits for initialization and restores the remembered cursor. Alt+A toggle remains independent. Chrome shortcut conflicts may require manual assignment.
+
+## Archive View v2.9.3
+- workspace-archive.js/css own a full-panel native modal, date-grouped body previews, search, expansion, copy, transfer, restore and delete. The editor bridge preserves the existing layout and storage model.
+- workspace-storage.js is the service-worker single writer for workspace records (save/list/delete/undo); never writes common memo keys. It checks live tab bindings across all windows before delete and atomically replaces deleted records with body-free tombstones. Undo holds the original snapshot in panel memory for 10 seconds; restored archives reject stale writes. The tombstone remains until a later cleanup release.
+- Existing workspace records remain readable without migration; no automatic expiry in this release. Date grouping uses last edited time, not closure time. 72-hour lifecycle and cross-session undo are not enabled.

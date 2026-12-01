@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "MemoTool",
-  "version": "2.9.2",
+  "version": "2.9.3",
   "description": "共通メモとブラウザタブ専用メモを上下に分けて使えるMemoTool。",
   "permissions": [
     "sidePanel",
