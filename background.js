@@ -1,5 +1,7 @@
 'use strict';
 
+if (typeof importScripts === 'function') importScripts('workspace-storage.js');
+
 function createId() {
   if (globalThis.crypto && typeof globalThis.crypto.randomUUID === 'function') {
     return globalThis.crypto.randomUUID();
