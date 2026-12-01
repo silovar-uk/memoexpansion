@@ -29,9 +29,11 @@ const copy=x=>JSON.parse(JSON.stringify(x));
  assert.equal(data.tabs,'permanent');assert.equal(data.activeTabId,'common');
  assert.equal(data[PREFIX+'active'].rows[0].text,'メモ');
  assert.equal(data[PREFIX+'broken'].bad,true);
+ session[BIND+20]='new';
  await store.dispatch('save',n('new','最初',200));
  await assert.rejects(store.dispatch('save',n('new','古い',100)));
  // Queue order: a late write after deletion must fail, even when submitted together.
+ live=[{id:10}];
  const p=store.dispatch('delete',['new']);const q=store.dispatch('save',n('new','復活',400));await p;await assert.rejects(q);
  live=[];assert.deepEqual((await store.dispatch('list')).map(x=>x.id),['active']);
  const hundred=Object.fromEntries(Array.from({length:100},(_,i)=>[PREFIX+i,n(String(i),'長文'.repeat(5000),i+1)]));
