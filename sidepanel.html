@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="sidepanel-typography.css">
 <link rel="stylesheet" href="sidepanel-tab-actions.css">
 <link rel="stylesheet" href="sidepanel-workspace.css">
+<link rel="stylesheet" href="workspace-archive.css">
 </head>
 <body>
 
@@ -108,6 +109,7 @@
   <div id="ws-head">
     <button id="ws-bottom-toggle" type="button" aria-controls="ws-body" aria-expanded="false">タブメモ</button>
     <span id="ws-page"></span><span id="ws-preview"></span>
+    <button id="ws-archive" type="button" title="タブメモ履歴" aria-label="タブメモ履歴" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5M12 7v5l3 2"/></svg></button>
   </div>
   <div id="ws-body" hidden>
     <div id="ws-editor"></div>
@@ -122,12 +124,24 @@
         <button id="ws-retry" type="button" hidden>再試行</button>
         <button id="ws-transfer" type="button" title="選択行と子項目を共通メモへ" aria-label="選択行と子項目を共通メモへ" hidden></button>
         <button id="ws-all" type="button" title="全項目を共通メモへ" aria-label="全項目を共通メモへ"></button>
-        <button id="ws-archive" type="button" title="閉じたタブのメモを復元" aria-label="閉じたタブのメモを復元"></button>
       </div>
-      <select id="ws-archive-list" aria-label="保管メモを復元" hidden></select>
     </div>
   </div>
 </section>
+
+<dialog id="wa-dialog" aria-labelledby="wa-title">
+  <div id="wa-head">
+    <div class="wa-head-row">
+      <button id="wa-back" type="button" aria-label="編集画面に戻る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 5-7 7 7 7M5 12h14"/></svg></button>
+      <h2 id="wa-title">タブメモ履歴</h2><span id="wa-count"></span>
+    </div>
+    <input id="wa-search" type="search" aria-label="履歴を検索" placeholder="本文・タイトル・URLを検索">
+    <div class="wa-utility"><span class="wa-time">閉じたタブのメモ · 更新日時順</span><button id="wa-expand" type="button">すべて展開</button></div>
+  </div>
+  <div id="wa-list" aria-label="保管メモ一覧"></div>
+  <div id="wa-undo" hidden aria-live="polite"></div>
+  <div id="wa-footer"><span id="wa-status" role="status" aria-live="polite"></span><button id="wa-reload" type="button">再読み込み</button><button id="wa-clear" type="button">すべて削除</button></div>
+</dialog>
 
 <section id="typography-popover" class="typography-popover" role="dialog" aria-label="文字の表示設定" aria-describedby="typography-help" hidden>
   <div class="typography-header">
@@ -178,6 +192,7 @@
 <script src="sidepanel-adjacent-navigation.js"></script>
 <script src="sidepanel-metadata.js"></script>
 <script src="sidepanel-typography.js"></script>
+<script src="workspace-archive.js"></script>
 <script src="sidepanel-workspace.js"></script>
 </body>
 </html>
