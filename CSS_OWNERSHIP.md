@@ -1,6 +1,6 @@
 # MemoTool — CSS Ownership Map
 
-Baseline: **v2.9.2**  
+Baseline: **v2.9.3**  
 Updated: **2026-11-30**
 
 The UI is split by responsibility. A selector should have one long-term owner. `sidepanel-maintenance.css` remains a refinement/migration layer, not a permanent dumping ground.
@@ -169,3 +169,6 @@ Owns browser-tab workspace, independent lower editor and split/collapse geometry
 
 ## Twin Canvas v2.9.1
 Workspace-specific selectors in sidepanel-workspace.css share existing typography tokens and geometry without adopting common-editor behavior classes. Its local sage tokens own canvas, chrome, footer, hover and border colors. Do not copy workspace behavior into the common renderer or redefine global tokens from the workspace.
+
+## Archive View v2.9.3
+workspace-archive.css owns the native archive dialog, header, timeline cards, body preview and undo strip; it styles the history trigger within the existing workspace header. It must not style common editor behavior selectors.
