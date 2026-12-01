@@ -296,10 +296,7 @@
       const [tab]=await chrome.tabs.query({active:true,windowId});
       if(token!==epoch)return;
       if(!tab||tab.id<0){current=null;page=null;return;}
-      const key=BIND+tab.id;
-      let id=(await chrome.storage.session.get(key))[key];
-      if(token!==epoch)return;
-      if(!id){id=uid();await chrome.storage.session.set({[key]:id});}
+      const id=await archiveStore('bind',tab.id);
       if(token!==epoch)return;
       let note=cache.get(id);
       if(!note){
@@ -430,7 +427,7 @@
           }
         }
       });
-      chrome.tabs.onRemoved.addListener(id=>{chrome.storage.session.remove(BIND+id).catch(console.error);if(page?.id===id)refresh();});
+      chrome.tabs.onRemoved.addListener(id=>{if(page?.id===id)refresh();});
       window.addEventListener('pagehide',()=>{if(pending.size)retry();});
       await refresh();
       workspaceReady=true;
