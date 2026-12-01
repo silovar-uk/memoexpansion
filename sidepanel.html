@@ -136,7 +136,8 @@
       <h2 id="wa-title">タブメモ履歴</h2><span id="wa-count"></span>
     </div>
     <input id="wa-search" type="search" aria-label="履歴を検索" placeholder="本文・タイトル・URLを検索">
-    <div class="wa-utility"><span class="wa-time">閉じたタブのメモ · 更新日時順</span><button id="wa-expand" type="button">すべて展開</button></div>
+    <div class="wa-utility"><span class="wa-time">閉じたタブのメモ · 72時間後に削除</span><button id="wa-expand" type="button">すべて展開</button></div>
+    <div class="wa-utility"><label for="wa-filter">表示</label><select id="wa-filter"><option value="all">すべて</option><option value="soon">24時間以内</option></select><label for="wa-sort">順序</label><select id="wa-sort"><option value="recent">新しい順</option><option value="expiry">期限が近い順</option></select></div>
   </div>
   <div id="wa-list" aria-label="保管メモ一覧"></div>
   <div id="wa-undo" hidden aria-live="polite"></div>
