@@ -35,3 +35,11 @@
 .wa-empty{padding:24px 6px;text-align:center;color:#52665b;font-size:13px}
 #ws-head #ws-archive{flex-shrink:0;min-width:28px;height:27px;padding:0 4px;gap:3px;border:0;color:#52665b}
 @media(max-width:300px){.wa-actions{gap:0}#wa-dialog button{padding:4px}.wa-card{padding:8px}#wa-list{padding:6px}}
+
+/* Thinking Hourglass — local archive-only retention indicator. */
+.wa-expiry{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-3px 0 8px;color:#52665b;font-size:11px}
+.wa-expiry-track{width:65px;height:3px;background:#e4ebe4;border-radius:3px;overflow:hidden;flex-shrink:0}
+.wa-expiry-fill{display:block;height:100%;background:#819a88;border-radius:3px}
+.wa-expiry.wa-soon{color:#8a5a24}.wa-soon .wa-expiry-fill{background:#b58b58}
+#wa-dialog select{font:inherit;font-size:11px;border:1px solid #cbdcd0;background:#fff;color:#52665b;border-radius:4px;padding:3px;max-width:46%}
+#wa-dialog label{font-size:11px;color:#52665b}
