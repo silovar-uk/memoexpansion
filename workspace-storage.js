@@ -56,7 +56,7 @@
       if(!Number.isInteger(tabId))return;
       const key=BIND+tabId,id=(await session.get(key))[key];if(!id)return;
       const [bindings,tabs]=await Promise.all([session.get(null),chrome.tabs.query({})]);
-      if(activeIds(bindings,tabs).has(id))return; // move, duplicate binding or still live
+      if(activeIds(bindings,tabs.filter(t=>t.id!==tabId)).has(id))return; // another live binding protects this note
       const old=await get(id);
       const now=clock(),closedAt=Number.isFinite(at)?Math.min(at,now):now;
       if(old===undefined)await local.set({[PREFIX+id]:deadline({id,closedStub:true},closedAt)});
