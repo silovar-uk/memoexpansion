@@ -77,16 +77,22 @@
     $('ws-retry').hidden=!statusError;
     if(msg&&!statusError&&!msg.includes('エラー')&&msg!=='保存中…')statusTimer=setTimeout(()=>{$('ws-status').textContent='';},2300);
   };
+  async function archiveStore(action,payload){
+    const response=await chrome.runtime.sendMessage({type:'MEMO_WORKSPACE_STORE',action,payload});
+    if(!response?.ok)throw Error(response?.error||'保存サービスに接続できません');
+    return response.data;
+  }
   function save(note) {
     if(!note || (!note.persisted && !hasContent(note))) return;
     note.persisted=true; note.updatedAt=Date.now();
+    if(current===note&&page){const source=safeSource(page);note.lastPageTitle=page.title||note.title||'';if(source)note.lastPageUrl=source.url;}
     const snap=clone(note);
     pending.set(note.id,snap);
     showStatus('保存中…');
     writeChain=writeChain.catch(()=>{}).then(async()=>{
       if(pending.get(note.id)!==snap) return;
       try {
-        await chrome.storage.local.set({[PREFIX+snap.id]:snap});
+        await archiveStore('save',snap);
         if(pending.get(note.id)===snap) pending.delete(note.id);
         failed.delete(note.id); statusError=failed.size>0; showStatus(statusError?'保存エラー':pending.size?'保存中…':'');
       } catch(e) { failed.add(note.id); statusError=true; showStatus('保存エラー'); console.error(e); }
@@ -246,6 +252,7 @@
     areaRequest=null;
     const generation=focusGeneration;
     const stillCurrent=()=>generation===focusGeneration;
+    window.MemoArchive?.close(false);
     captureCaret();
     if(request.area==='common'){
       view.top=true;layout();
@@ -309,13 +316,18 @@
   }
   function sourceNote(r){return [...new Set(r.sources.map(s=>s.url))].join('\n');}
   async function transfer(all) {
-    if(!current||loading||window.MemoMaintenance?.isStorageRecoveryBlocked?.())return;
-    const target=tabs.find(t=>t.id===activeTabId);
-    if(!target){showStatus('共通メモを選択してください');return;}
+    if(!current||loading)return;
     const i=current.rows.findIndex(r=>r.id===selected);
     if(!all&&i<0){showStatus('転記する行を選択してください');return;}
     const chosen=(all?current.rows:current.rows.slice(i,boundary(current.rows,i))).filter(r=>r.text.trim());
     if(!chosen.length)return;
+    try{await transferRows(chosen);showStatus('共通メモへ転記しました');}catch(e){showStatus('共通メモの保存エラー');console.error(e);}
+  }
+  async function transferRows(chosen){
+    if(!commonReady||window.MemoMaintenance?.isStorageRecoveryBlocked?.())throw Error('共通メモを保存できません');
+    const target=tabs.find(t=>t.id===activeTabId);
+    if(!target)throw Error('共通メモを選択してください');
+    if(!chosen.length)throw Error('転記する内容がありません');
     const base=Math.min(...chosen.map(r=>r.depth));
     pushHistory();
     if(target.mode==='text'){
@@ -326,28 +338,27 @@
       target.items.splice(at<0?target.items.length:at,0,...rows);
     }
     markAsDirty();renderEditor();
-    try{await saveData();showStatus('共通メモへ転記しました');}catch(e){showStatus('共通メモの保存エラー');console.error(e);}
+    await saveData();
+    if(isDirty)throw Error('共通メモの保存を確認できません');
   }
-  async function archives() {
-    const select=$('ws-archive-list');select.replaceChildren();
-    const first=new Option('保管メモを選択','');select.add(first);
-    const [stored,bindings,live]=await Promise.all([chrome.storage.local.get(null),chrome.storage.session.get(null),chrome.tabs.query({})]);
-    const liveIds=new Set(live.map(t=>bindings[BIND+t.id]).filter(Boolean));
-    Object.entries(stored).filter(([k,v])=>k.startsWith(PREFIX)&&valid(v)&&hasContent(v)&&!liveIds.has(v.id))
-      .sort((a,b)=>(b[1].updatedAt||0)-(a[1].updatedAt||0)).forEach(([k,v])=>select.add(new Option((v.rows.find(r=>r.text.trim())?.text||v.title).slice(0,55),k)));
-    select.hidden=false;
-    if(select.options.length===1)showStatus('保管メモはありません');
-  }
-  async function restore() {
-    const key=$('ws-archive-list').value; if(!key||!current||loading)return;
-    const target=current;const token=epoch;
-    const source=(await chrome.storage.local.get(key))[key];
-    if(token!==epoch||current!==target||!valid(source))return;
-    if(hasContent(target)&&!confirm('現在のタブメモに追記しますか？'))return;
+  async function restoreArchived(source){
+    if(!current||loading||!valid(source))throw Error('復元先のタブメモがありません');
+    const target=current;
+    if(hasContent(target)&&!confirm('現在のタブメモに追記しますか？'))return false;
     remember(target);
-    if(!hasContent(target)){target.rows=clone(source.rows);target.mode=source.mode;}
-    else target.rows.push(...clone(source.rows).map(r=>({...r,id:uid()})));
-    save(target);$('ws-archive-list').hidden=true;render();
+    const copied=clone(source.rows).map(r=>({...r,id:uid()}));
+    if(!hasContent(target)){target.rows=copied;target.mode=source.mode;}
+    else target.rows.push(...copied);
+    await save(target);
+    if(pending.has(target.id))throw Error('復元内容の保存に失敗しました。現在のメモから再試行してください');
+    if(current===target){view.bottom=true;layout();render();requestAnimationFrame(()=>focusPrevious());}
+    return true;
+  }
+  function focusPrevious(){
+    if(!current||loading||!view.bottom){$('ws-bottom-toggle').focus();return;}
+    const saved=caretById.get(current.id);
+    const target=current.mode==='text'?$('ws-editor').querySelector('.ws-text'):rowInputs().find(x=>x.dataset.rowId===saved?.id)||rowInputs().at(-1);
+    if(target){target.focus({preventScroll:true});restoreCaret(current);}else $('ws-bottom-toggle').focus();
   }
   async function init(){
     try{
@@ -365,7 +376,7 @@
       divider.onpointermove=e=>{if(!resize)return;view.ratio=Math.max(20,Math.min(80,resize.ratio+(e.clientY-resize.y)*100/Math.max(100,window.innerHeight)));layout(false);};
       divider.onpointerup=divider.onpointercancel=()=>{resize=null;layout();};
       divider.onkeydown=e=>{if(['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();changeRatio(e.key==='ArrowUp'?-5:5);}};
-      for(const [id,name] of Object.entries({'ws-undo':'undo','ws-redo':'redo','ws-mode':'outline','ws-transfer':'up','ws-all':'all','ws-archive':'archive'}))$(id).innerHTML=icon(name);
+      for(const [id,name] of Object.entries({'ws-undo':'undo','ws-redo':'redo','ws-mode':'outline','ws-transfer':'up','ws-all':'all'}))$(id).innerHTML=icon(name);
       $('ws-mode').onclick=()=>{if(current&&!loading){captureCaret();remember(current);current.mode=current.mode==='outliner'?'text':'outliner';save(current);render();}};
       $('ws-undo').onclick=()=>stepHistory();
       $('ws-redo').onclick=()=>stepHistory(true);
@@ -385,8 +396,14 @@
       $('ws-transfer').onclick=()=>transfer(false);
       $('ws-all').onclick=()=>transfer(true);
       $('ws-retry').onclick=retry;
-      $('ws-archive').onclick=()=>archives().catch(e=>{showStatus('保管メモ読込エラー');console.error(e);});
-      $('ws-archive-list').onchange=()=>restore().catch(console.error);
+      $('ws-archive').addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')e.preventDefault();});
+      window.MemoArchive.init({
+        capture:captureCaret,
+        focusPrevious,
+        flush:async()=>{await writeChain;if(pending.size)throw Error('未保存のタブメモがあります');},
+        transfer:n=>transferRows(n.rows.filter(r=>r.text.trim())),
+        restore:restoreArchived
+      });
       $('ws-editor').addEventListener('scroll',e=>{if(current&&!loading)scrollById.set(current.id,e.target.scrollTop);},true);
       $('ws-editor').addEventListener('compositionstart',()=>{composing=true;});
       $('ws-editor').addEventListener('compositionend',()=>{composing=false;if(deferred){deferred=false;setTimeout(refresh,0);}else{setTimeout(()=>applyAreaRequest().catch(console.error),0);}});
@@ -403,7 +420,8 @@
         if(area!=='local')return;
         if(changes.showLineNumbers)syncNumbers();
         for(const [key,change] of Object.entries(changes)){
-          if(!key.startsWith(PREFIX)||!valid(change.newValue))continue;
+          if(!key.startsWith(PREFIX))continue;
+          if(!valid(change.newValue)){const id=key.slice(PREFIX.length);if(current?.id!==id){cache.delete(id);histories.delete(id);caretById.delete(id);scrollById.delete(id);}continue;}
           const id=change.newValue.id;
           if(pending.has(id))continue;
           if(cache.has(id)&&JSON.stringify(cache.get(id))!==JSON.stringify(change.newValue)){
