@@ -1,6 +1,6 @@
 # MemoTool — CSS Ownership Map
 
-Baseline: **v2.9.3**  
+Baseline: **v2.9.4**  
 Updated: **2026-11-30**
 
 The UI is split by responsibility. A selector should have one long-term owner. `sidepanel-maintenance.css` remains a refinement/migration layer, not a permanent dumping ground.
@@ -172,3 +172,6 @@ Workspace-specific selectors in sidepanel-workspace.css share existing typograph
 
 ## Archive View v2.9.3
 workspace-archive.css owns the native archive dialog, header, timeline cards, body preview and undo strip; it styles the history trigger within the existing workspace header. It must not style common editor behavior selectors.
+
+## 72h Lifecycle v2.9.4
+workspace-archive.css owns retention labels, deadline filters and the expiry bar. No global or common-memo colors change.
