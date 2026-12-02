@@ -50,6 +50,7 @@ function renderEditor() {
       if (['Enter', ' '].includes(e.key) && !isComposing) pushHistory();
     };
 
+    window.MemoTimestamp.attach(textarea,{before:()=>pushHistory(),after:()=>{saveData().catch(console.error);},allowed:()=>activeTabId===currentTab.id&&!window.MemoMaintenance?.isStorageRecoveryBlocked?.()});
     textarea.onblur = () => saveData();
     editor.appendChild(textarea);
     return;
@@ -257,6 +258,7 @@ function renderEditor() {
       autoResize(e.target);
     };
     
+    window.MemoTimestamp.attach(input,{before:()=>pushHistory(),after:()=>{saveData().catch(console.error);},allowed:()=>activeTabId===currentTab.id&&!window.MemoMaintenance?.isStorageRecoveryBlocked?.()});
     input.onkeydown = (e) => handleKey(e, index, item);
     input.onpaste = (e) => handlePaste(e, index, item);
 
@@ -309,6 +311,7 @@ function renderEditor() {
       renderNoteLinks(linkContainer, e.target.value);
     };
 
+    window.MemoTimestamp.attach(noteInput,{before:()=>pushHistory(),after:()=>{saveData().catch(console.error);},allowed:()=>activeTabId===currentTab.id&&!window.MemoMaintenance?.isStorageRecoveryBlocked?.()});
     noteInput.onkeydown = (e) => handleNoteKey(e, index, item);
     noteInput.onblur = () => {
       const text = noteInput.value.trim();
