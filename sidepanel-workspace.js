@@ -194,6 +194,7 @@
       el.setAttribute('aria-label','タブメモ本文');trackCaret(el,note,'text');
       el.addEventListener('beforeinput',()=>rememberTyping(note,'text'));
       el.addEventListener('input',()=>{note.rows=fromText(el.value,note.rows,page);save(note);setHeader();updateTools();});
+      window.MemoTimestamp.attach(el,{before:()=>remember(note),allowed:()=>current===note&&!loading&&!composing});
       host.append(el);restoreCaret(note);return;
     }
     if(!note.rows.length)note.rows.push(makeRow());
@@ -216,6 +217,7 @@
       function paintSource(){src.innerHTML=r.sources.length?icon('link'):'';src.title=r.sources.map(s=>s.url).join('\n');}
       paintSource();
       input.oninput=()=>{r.text=input.value;if(r.text.trim())addSource(r,page);paintSource();save(note);setHeader();updateTools();fitRows();};
+      window.MemoTimestamp.attach(input,{before:()=>remember(note),allowed:()=>current===note&&!loading&&!composing});
       input.onkeydown=e=>{
         if(e.isComposing||composing||e.keyCode===229)return;
         if(e.ctrlKey||e.metaKey||e.altKey)return;

@@ -27,6 +27,8 @@ jobs:
           node --check background.js
           node --check sidepanel-workspace.js
           node --check workspace-storage.js
+          node --check memo-timestamp.js
+          node --check tests/memo-timestamp.test.js
           node --check workspace-archive.js
           node --check tests/workspace-archive.test.js
           node --check tests/workspace-lifecycle.test.js
@@ -93,6 +95,7 @@ jobs:
           node tests/memo-area-focus.test.js
           node tests/workspace-archive.test.js
           node tests/workspace-lifecycle.test.js
+          node tests/memo-timestamp.test.js
 
       - name: Run typography tests
         run: |
@@ -173,6 +176,7 @@ jobs:
             sidepanel-workspace.js \
             sidepanel-workspace.css \
             workspace-storage.js \
+            memo-timestamp.js \
             workspace-archive.js \
             workspace-archive.css \
             sidepanel.js \
@@ -218,14 +222,15 @@ jobs:
           unzip -Z1 memoexpansion-extension.zip | grep -qx 'sidepanel-workspace.js'
           unzip -Z1 memoexpansion-extension.zip | grep -qx 'sidepanel-workspace.css'
           unzip -Z1 memoexpansion-extension.zip | grep -qx 'workspace-storage.js'
+          unzip -Z1 memoexpansion-extension.zip | grep -qx 'memo-timestamp.js'
           unzip -Z1 memoexpansion-extension.zip | grep -qx 'workspace-archive.js'
           unzip -Z1 memoexpansion-extension.zip | grep -qx 'workspace-archive.css'
-          test "$(unzip -p memoexpansion-extension.zip manifest.json | python -c 'import json,sys; print(json.load(sys.stdin)["version"])')" = "2.9.4"
+          test "$(unzip -p memoexpansion-extension.zip manifest.json | python -c 'import json,sys; print(json.load(sys.stdin)["version"])')" = "2.9.4.1"
 
       - name: Upload extension ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: memoexpansion-extension-v2.9.4
+          name: memoexpansion-extension-v2.9.4.1
           path: memoexpansion-extension.zip
           if-no-files-found: error
           retention-days: 30

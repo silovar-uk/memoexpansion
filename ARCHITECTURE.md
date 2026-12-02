@@ -1,6 +1,6 @@
 # MemoTool — Architecture Baseline
 
-Baseline: **v2.9.4**  
+Baseline: **v2.9.4.1**  
 Updated: **2026-11-30**
 
 ## Runtime composition
@@ -176,3 +176,6 @@ New browser-tab workspaces default to text mode; stored modes and common notes a
 - Service worker owns workspace bindings, tab closure and serialized save/list/delete/expiry. Archive deadlines are 72 hours from the tab removal event; unknown closure times (session reset, legacy records) receive 72 hours from first reconciliation. Live tab IDs across all windows are protected; no URL reassignment. Pending writes preserve existing deadline and cannot resurrect tombstones. Blank closed stubs support late saves.
 - Alarms (15-minute cadence), startup, install, worker wake and archive reads reconcile expiry. Expired records are replaced with body-free tombstones, not recoverable. Undo of a manual deletion cannot extend an existing deadline. Malformed records remain untouched. No common memo key is read as a workspace or written by expiry.
 - Archive UI displays remaining time and a quiet progress line, filters 24h and sorts by deadline. Reads check expiry again before transfer/copy/restore. Physical cleanup may be delayed while Chrome is closed or suspended; records are excluded on the next read. Existing local IDs and content remain compatible.
+
+## Timestamp shortcut v2.9.4.1
+Alt+semicolon inserts local device time as [HH:mm] at the caret or replaces selected text. memo-timestamp.js attaches only to memo textareas (common text, outliner row/note, workspace text/row), not search or title fields. Uses existing per-editor history and input pipelines; skips IME composition, additional modifiers, repeats and read-only fields. No new Chrome command/permissions. Four-component patch version preserves the planned v2.9.5 Tab Radar.
