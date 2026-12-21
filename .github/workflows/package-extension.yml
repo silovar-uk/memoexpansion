@@ -225,12 +225,12 @@ jobs:
           unzip -Z1 memoexpansion-extension.zip | grep -qx 'memo-timestamp.js'
           unzip -Z1 memoexpansion-extension.zip | grep -qx 'workspace-archive.js'
           unzip -Z1 memoexpansion-extension.zip | grep -qx 'workspace-archive.css'
-          test "$(unzip -p memoexpansion-extension.zip manifest.json | python -c 'import json,sys; print(json.load(sys.stdin)["version"])')" = "2.9.4.1"
+          test "$(unzip -p memoexpansion-extension.zip manifest.json | python -c 'import json,sys; print(json.load(sys.stdin)["version"])')" = "2.9.4.2"
 
       - name: Upload extension ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: memoexpansion-extension-v2.9.4.1
+          name: memoexpansion-extension-v2.9.4.2
           path: memoexpansion-extension.zip
           if-no-files-found: error
           retention-days: 30

@@ -1,9 +1,12 @@
 const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm');
 const read=p=>fs.readFileSync(p,'utf8');
 const manifest=JSON.parse(read('manifest.json')),workspace=read('sidepanel-workspace.js'),background=read('background.js'),common=read('sidepanel-focus.js');
-assert.equal(manifest.commands['focus-tab-memo'].suggested_key.default,'Alt+T');
-assert.equal(manifest.commands['focus-common-memo'].suggested_key.default,'Alt+C');
-assert.equal(manifest.commands['open-memo-panel'].suggested_key.default,'Alt+A');
+for (const platform of ['default','windows','linux','mac']) {
+  assert.equal(manifest.commands['focus-tab-memo'].suggested_key[platform],'Alt+A');
+  assert.equal(manifest.commands['focus-common-memo'].suggested_key[platform],'Alt+C');
+  assert.equal(manifest.commands['open-memo-panel'].suggested_key[platform],'Alt+T');
+}
+assert.ok(workspace.includes('タブメモ（Alt+Aでフォーカス）'));
 assert.ok(workspace.includes("note=stored||{id,mode:'text',"));
 assert.ok(workspace.includes("view.top=true;layout()")&&workspace.includes("view.bottom=true;layout()"));
 assert.ok(workspace.includes("request.windowId!==windowId")&&workspace.includes("request.tabId!==page.id"));

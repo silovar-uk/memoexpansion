@@ -366,7 +366,7 @@
       if(stored&&typeof stored.top==='boolean'&&typeof stored.bottom==='boolean')view={top:stored.top||!stored.bottom,bottom:stored.bottom,ratio:Math.max(20,Math.min(80,Number(stored.ratio)||60))};
       layout(false);
       $('ws-top-toggle').title='共通メモ（Alt+Cでフォーカス）';
-      $('ws-bottom-toggle').title='タブメモ（Alt+Tでフォーカス）';
+      $('ws-bottom-toggle').title='タブメモ（Alt+Aでフォーカス）';
       $('ws-top-toggle').onclick=()=>{view.top=!view.top;if(!view.top)view.bottom=true;layout();};
       $('ws-bottom-toggle').onclick=()=>{view.bottom=!view.bottom;if(!view.bottom)view.top=true;layout();};
       const divider=$('ws-divider');

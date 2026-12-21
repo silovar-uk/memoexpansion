@@ -1,11 +1,11 @@
 # MemoTool — Architecture Baseline
 
-Baseline: **v2.9.4.1**  
-Updated: **2026-11-30**
+Baseline: **v2.9.4.2**  
+Updated: **2026-12-22**
 
 ## Runtime composition
 
-- `background.js`: Side Panel/action/context-menu integration, instance coordination and `Alt+A` open/close/focus handshake.
+- `background.js`: Side Panel/action/context-menu integration, instance coordination and `Alt+T` open/close/focus handshake.
 - `sidepanel.html`: explicit script/style composition; no wrapper/bootstrap layer. The persistent top surface is the tab-first Quiet Shell.
 - `sidepanel.js`: app state, load/save lifecycle, history, completed-archive adapter and initialization.
 - `outliner-structure.js`: DOM-free structural invariants for active/completed ordering, active-row fallback, subtree boundaries and child detection.
@@ -179,3 +179,6 @@ New browser-tab workspaces default to text mode; stored modes and common notes a
 
 ## Timestamp shortcut v2.9.4.1
 Alt+semicolon inserts local device time as [HH:mm] at the caret or replaces selected text. memo-timestamp.js attaches only to memo textareas (common text, outliner row/note, workspace text/row), not search or title fields. Uses existing per-editor history and input pipelines; skips IME composition, additional modifiers, repeats and read-only fields. No new Chrome command/permissions. Four-component patch version preserves the planned v2.9.5 Tab Radar.
+
+## Tab-memo shortcut defaults v2.9.4.2
+Alt+A and Alt+T suggested keys are swapped; command identities and behavior are unchanged. Alt+A now opens/focuses the tab memo; Alt+T toggles the panel; Alt+C focuses the common memo. Installed custom shortcuts may need manual reassignment.

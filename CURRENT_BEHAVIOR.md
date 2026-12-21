@@ -9,11 +9,12 @@ This file is a regression contract. Refactors may reorganize code, but must not 
 ## Side Panel lifecycle
 
 - Chrome action opens the Side Panel using Chrome's standard Side Panel behavior.
-- `Alt+A` is the dedicated `open-memo-panel` command.
-- `Alt+A`: closed -> open; open -> close.
+- `Alt+T` is the dedicated `open-memo-panel` command.
+- `Alt+T`: closed -> open; open -> close.
+- `Alt+A` opens/focuses the tab memo (does not toggle); `Alt+C` opens/focuses the common memo. Existing shortcut assignments may need manual adjustment.
 - `chrome.sidePanel.open()` must be started inside the original eligible command/user-gesture turn. Do not insert an `await` before it.
-- When opening through `Alt+A`, the panel returns to the current memo and attempts to restore the last caret/selection/scroll context.
-- If there is no existing memo, `Alt+A` does not create a memo merely because the panel was opened.
+- When opening through `Alt+T`, the panel returns to the current memo and attempts to restore the last caret/selection/scroll context.
+- If there is no existing memo, `Alt+T` does not create a memo merely because the panel was opened.
 - Caret and scroll context are session-only and may be discarded safely; memo content remains the source of truth in local storage.
 
 ## Quiet Shell

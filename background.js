@@ -162,12 +162,12 @@ chrome.runtime.onConnect.addListener((port) => {
 });
 
 
-// --- ALT+A: Side Panelを開閉し、開いたときは現在のメモへ戻る ---
+// --- ALT+T: Side Panelを開閉し、開いたときは現在のメモへ戻る ---
 let pendingShortcutFocusRequest = null;
 const openPanelWindowIds = new Set();
 
 // Service Workerが再起動しても、現在開いているSide Panelを復元しておく。
-// ALT+A本体ではawaitしないため、ユーザージェスチャーを失わない。
+// ALT+T本体ではawaitしないため、ユーザージェスチャーを失わない。
 chrome.runtime.getContexts({ contextTypes: ['SIDE_PANEL'] })
   .then((contexts) => {
     openPanelWindowIds.clear();
@@ -210,7 +210,7 @@ function clearPendingShortcutFocusRequest() {
 function openMemoPanelFromShortcut(tab) {
   const windowId = tab?.windowId;
   if (typeof windowId !== 'number') {
-    console.warn('ALT+A received without a target window; memo panel was not toggled.');
+    console.warn('ALT+T received without a target window; memo panel was not toggled.');
     return;
   }
 
@@ -222,7 +222,7 @@ function openMemoPanelFromShortcut(tab) {
     chrome.sidePanel.close({ windowId }).catch((error) => {
       // 閉じられなかった場合は実状態へ戻す。
       openPanelWindowIds.add(windowId);
-      console.error('Failed to close memo panel from ALT+A:', error);
+      console.error('Failed to close memo panel from ALT+T:', error);
     });
     return;
   }
@@ -235,7 +235,7 @@ function openMemoPanelFromShortcut(tab) {
 
   // IMPORTANT: sidePanel.open() はユーザージェスチャー中に直接呼ぶ必要がある。
   // ここより前に await / Promise待機 / 別APIの結果待ちを入れないこと。
-  // 高速連打でも次のALT+Aをcloseとして扱えるよう、先に開状態へ寄せる。
+  // 高速連打でも次のALT+Tをcloseとして扱えるよう、先に開状態へ寄せる。
   openPanelWindowIds.add(windowId);
   const openPromise = chrome.sidePanel.open({ windowId });
 
@@ -250,17 +250,17 @@ function openMemoPanelFromShortcut(tab) {
   openPromise.catch((error) => {
     openPanelWindowIds.delete(windowId);
     if (pendingShortcutFocusRequest?.id === request.id) clearPendingShortcutFocusRequest();
-    console.error('Failed to open memo panel from ALT+A:', error);
+    console.error('Failed to open memo panel from ALT+T:', error);
   });
 }
 
-// Area-focus requests are independent of the legacy ALT+A toggle.
+// Area-focus requests are independent of the legacy ALT+T toggle.
 function openMemoAreaFromShortcut(tab, area) {
   const windowId = tab?.windowId;
   if (!Number.isInteger(windowId) || windowId < 0) return;
   const request = { id: createId(), area, windowId, tabId: tab.id, requestedAt: Date.now() };
   // Call open in the command's user gesture, even if the panel is already open.
-  // Never toggle/close here: repeated ALT+T or ALT+C is idempotent.
+  // Never toggle/close here: repeated ALT+A or ALT+C is idempotent.
   const opening = chrome.sidePanel.open({ windowId });
   const key = 'memoAreaFocusRequest:' + windowId;
   chrome.storage.session.set({ [key]: request }).catch(console.error);
@@ -300,7 +300,7 @@ chrome.runtime.onConnect.addListener((port) => {
   });
 });
 
-// 他の拡張機能やOS側との競合でALT+Aが未割当になるケースをログで検知する。
+// 他の拡張機能やOS側との競合でALT+Tが未割当になるケースをログで検知する。
 chrome.runtime.onInstalled.addListener(() => {
   chrome.commands.getAll()
     .then((commands) => {
