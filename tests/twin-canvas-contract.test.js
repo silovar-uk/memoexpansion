@@ -14,7 +14,12 @@ const checks=[
 ['existing storage keys',js.includes("memoWorkspaceV1:")&&js.includes("memoWorkspaceBindingV1:")&&js.includes("memoWorkspaceViewV1")],
 ['accessible collapse and controls',html.includes('aria-controls="ws-body"')&&html.includes('aria-label="タブメモ操作"')&&js.includes("aria-expanded")],
 ['non-color context cues',js.includes("paintToggle('ws-bottom-toggle',view.bottom,'tab','タブメモ')")&&html.includes('id="ws-page"')],
-['line number preference',js.includes('showLineNumbers')&&js.includes('syncNumbers()')]
+['line number preference',js.includes('showLineNumbers')&&js.includes('syncNumbers()')],
+['common header follows actual editor focus',css.includes('body:has(#editor :is(.text-editor-area, .item-input, .item-note):focus) #ws-top-toggle')],
+['workspace header follows actual editor focus',css.includes('#ws-section:has(#ws-editor :is(.ws-text, .ws-input):focus) #ws-head')],
+['workspace canvas turns white on focus',css.includes('#ws-editor:has(:is(.ws-text, .ws-input):focus) {background:var(--surface)}')],
+['workspace textarea focus frame removed',css.includes('.ws-text:focus-visible {outline:none;border-color:transparent;box-shadow:none;background:transparent}')],
+['window high contrast retains focus header cues',css.includes('@media (forced-colors:active)')&&css.includes('outline:2px solid Highlight')]
 ];
 for(const [name,pass] of checks)assert.ok(pass,name);
 console.log('Twin Canvas contracts: '+checks.length+'/'+checks.length+' passed');

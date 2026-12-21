@@ -1,6 +1,6 @@
 # MemoTool — CSS Ownership Map
 
-Baseline: **v2.9.4.2**  
+Baseline: **v2.9.4.3**  
 Updated: **2026-12-22**
 
 The UI is split by responsibility. A selector should have one long-term owner. `sidepanel-maintenance.css` remains a refinement/migration layer, not a permanent dumping ground.
@@ -72,7 +72,7 @@ Quiet Text Canvas contract:
 - Text Mode wraps within Side Panel width using `pre-wrap` + `overflow-wrap:anywhere` rather than depending on horizontal scrolling;
 - `.text-editor-area` owns vertical scrolling while the surrounding `#editor` suppresses a competing scroll surface in Text Mode;
 - vertical scrollbar styling remains thin and neutral, while the horizontal scrollbar is not part of normal Text Mode interaction;
-- Text Mode focus uses a low-contrast neutral cue;
+- Text Mode has no focus frame; the common canvas changes surface while an editable input is focused;
 - selection, caret and placeholder colors remain subordinate to body text;
 - rules remain scoped to `.text-editor-area` so Outliner input behavior is unchanged.
 
@@ -165,7 +165,7 @@ Rules:
 - `sidepanel-navigation.css` continues to own Quick Switch panel geometry, input and selection states.
 
 ## `sidepanel-workspace.css`
-Owns browser-tab workspace, independent lower editor and split/collapse geometry. Only layout state selectors modify the existing upper editor's flex allocation and visibility; no existing row styling is overridden.
+Owns browser-tab workspace, independent lower editor and split/collapse geometry. Layout state selectors modify the upper editor's flex allocation and visibility; area-level focus selectors style both section headers. No existing row styling is overridden.
 
 ## Twin Canvas v2.9.1
 Workspace-specific selectors in sidepanel-workspace.css share existing typography tokens and geometry without adopting common-editor behavior classes. Its local sage tokens own canvas, chrome, footer, hover and border colors. Do not copy workspace behavior into the common renderer or redefine global tokens from the workspace.

@@ -1,4 +1,4 @@
-/* Twin Canvas: workspace-local palette and presentation; no shared editor selectors. */
+/* Twin Canvas: workspace-local palette and split-area focus headers. */
 #ws-section {
   --ws-surface:#fafcf8; --ws-chrome:#eaf2eb; --ws-footer:#e3ede5;
   --ws-border:#cbdcd0; --ws-ink:#52665b; --ws-accent:#557663;
@@ -9,7 +9,14 @@
 #ws-top-toggle,#ws-bottom-toggle {font-size:12px;font-weight:600;justify-content:flex-start;gap:6px;white-space:nowrap;flex-shrink:0;min-height:29px}
 #ws-top-toggle {border:0;border-radius:0;border-bottom:1px solid var(--chrome-border);padding:4px 9px;background:var(--chrome-surface);color:var(--accent-color)}
 #ws-top-toggle:hover {background:var(--chrome-surface-strong)}
+/* Two-pixel underline without adding any layout height. Only editable focus activates it. */
+body:has(#editor :is(.text-editor-area, .item-input, .item-note):focus) #ws-top-toggle {
+  border-bottom-color:var(--accent-color);box-shadow:inset 0 -1px 0 var(--accent-color);
+}
 #ws-head {display:flex;align-items:center;gap:4px;min-width:0;padding:0 6px;background:var(--ws-chrome);border-bottom:1px solid var(--ws-border);flex-shrink:0}
+#ws-section:has(#ws-editor :is(.ws-text, .ws-input):focus) #ws-head {
+  border-bottom-color:var(--ws-accent);box-shadow:inset 0 -1px 0 var(--ws-accent);
+}
 #ws-bottom-toggle {color:var(--ws-ink);padding:4px 3px;border:0}
 #ws-section button:hover:not(:disabled) {background:var(--ws-selected);color:var(--ws-ink)}
 #ws-page,#ws-preview {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;font-size:11px;color:var(--ws-ink)}
@@ -29,9 +36,10 @@
 #ws-tools #ws-retry {width:auto;padding:0 5px;color:var(--danger-color)}
 #ws-editor {flex:1;min-height:0;overflow:auto;padding:13px 14px 18px;box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#aebeb0 transparent}
 #ws-editor:has(.ws-text) {overflow:hidden}
+#ws-editor:has(:is(.ws-text, .ws-input):focus) {background:var(--surface)}
 #ws-editor.ws-numbered {padding-left:42px}
 .ws-text {display:block;width:100%;height:100%;min-width:0;box-sizing:border-box;margin:0;padding:2px 6px 28px 0;resize:none;border:1px solid transparent;outline:none;background:transparent;color:var(--text-color);font-family:inherit;font-size:var(--memo-font-size,14px);line-height:1.72;white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:hidden;overflow-y:auto;scrollbar-width:thin;caret-color:var(--ws-ink)}
-.ws-text:focus-visible {border-color:var(--ws-border);box-shadow:inset 0 0 0 1px rgba(85,118,99,.06)}
+.ws-text:focus-visible {outline:none;border-color:transparent;box-shadow:none;background:transparent}
 .ws-line {display:flex;align-items:flex-start;position:relative;min-width:0;min-height:27px;padding:1px 0;border-radius:2px;box-sizing:content-box;gap:0;transition:background-color .11s ease}
 .ws-line:hover {background:var(--ws-hover)}
 .ws-line:focus-within,.ws-line.ws-current {background:var(--ws-hover)}
@@ -63,3 +71,9 @@ body.ws-bottom-closed #ws-page {flex:0 1 auto}
 @media(max-width:330px) {#ws-tools{padding:3px 5px;gap:1px} .ws-tool-group{gap:0} #ws-editor{padding-right:8px} #ws-tools button{width:25px}}
 @media(pointer:coarse){.ws-actions{opacity:1;flex-basis:58px}.ws-actions button,.ws-source{width:28px;flex-basis:28px}#ws-tools button{min-width:32px;min-height:32px}}
 @media(prefers-reduced-motion:reduce){.ws-line{transition:none}}
+/* System high-contrast mode must retain a visible header cue even if shadows are suppressed. */
+@media (forced-colors:active) {
+  body:has(#editor :is(.text-editor-area, .item-input, .item-note):focus) #ws-top-toggle,
+  #ws-section:has(#ws-editor :is(.ws-text, .ws-input):focus) #ws-head {outline:2px solid Highlight;outline-offset:-2px}
+}
+

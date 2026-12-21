@@ -168,3 +168,7 @@ Pure structural ownership lives in `outliner-structure.js`.
 ## Compatibility rule
 
 Do not change storage keys, item schema, tab schema, shortcut names or command ownership without an explicit migration plan.
+
+## Canvas focus indicators (v2.9.4.3)
+- Focused memo input: white canvas and two-pixel header underline (common blue-gray / tab sage).
+- Unfocused canvas: subtle tinted background; no outline around text-mode textarea. Outliner row-level indicators and keyboard control outlines are retained.

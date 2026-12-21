@@ -15,7 +15,9 @@ assert(editorCss.includes('overflow-y: auto'));
 assert(editorCss.includes('scrollbar-width: thin'));
 assert(editorCss.includes('.text-editor-area::-webkit-scrollbar-thumb'));
 assert(editorCss.includes('#editor > .text-editor-area:focus-visible'));
-assert(editorCss.includes('border-color: rgba(85,85,79,.12)'));
+const textFocus = editorCss.match(/#editor > \.text-editor-area:focus-visible\s*\{([^}]+)\}/)[1];
+assert(textFocus.includes('border-color: transparent') && textFocus.includes('box-shadow: none'));
+assert(editorCss.includes('#editor-container:has(#editor :is(.text-editor-area, .item-input, .item-note):focus)'));
 assert(editorCss.includes('.text-editor-area::selection'));
 assert(!editorCss.includes('.text-editor-area {\n    width: 100%;\n    height: 100%;\n    border: none;'));
 
@@ -23,4 +25,4 @@ assert(!editorCss.includes('.text-editor-area {\n    width: 100%;\n    height: 1
 assert(!maintenanceCss.includes('.text-editor-area:focus-visible'));
 assert(editorCss.indexOf('#editor > .text-editor-area:focus-visible') !== -1);
 
-console.log('text-canvas-contract.test.js: 14/14 passed');
+console.log('text-canvas-contract.test.js: 15/15 passed');

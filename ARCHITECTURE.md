@@ -1,6 +1,6 @@
 # MemoTool — Architecture Baseline
 
-Baseline: **v2.9.4.2**  
+Baseline: **v2.9.4.3**  
 Updated: **2026-12-22**
 
 ## Runtime composition
@@ -182,3 +182,6 @@ Alt+semicolon inserts local device time as [HH:mm] at the caret or replaces sele
 
 ## Tab-memo shortcut defaults v2.9.4.2
 Alt+A and Alt+T suggested keys are swapped; command identities and behavior are unchanged. Alt+A now opens/focuses the tab memo; Alt+T toggles the panel; Alt+C focuses the common memo. Installed custom shortcuts may need manual reassignment.
+
+## Quiet focus canvas v2.9.4.3
+Full text editor focus frames are removed. CSS `:has()` on focused editable inputs determines each canvas's white surface and corresponding header underline without layout shifts. Unfocused canvases retain their respective muted blue-gray/sage backgrounds; row-level cues and control keyboard outlines are unchanged. No stored focus state or event-handling change.
